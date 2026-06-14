@@ -1,0 +1,5 @@
+.venv
+.env
+*.DS_Store
+*.csv
+!test_data/sample_test.csv

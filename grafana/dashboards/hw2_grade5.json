@@ -1,0 +1,259 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "POSTGRES_DS"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "POSTGRES_DS"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered AS (\n  SELECT score\n  FROM scores\n  WHERE $__timeFilter(created_at)\n    AND ('__all' IN (${us_state:sqlstring}) OR us_state IN (${us_state:sqlstring}))\n    AND ('__all' IN (${merch:sqlstring}) OR merch IN (${merch:sqlstring}))\n),\nbinned AS (\n  SELECT width_bucket(score, 0, 1, 20) AS bucket, count(*)::float AS cnt\n  FROM filtered\n  GROUP BY 1\n)\nSELECT (bucket - 1) / 20.0 AS score_bin,\n       cnt / NULLIF(sum(cnt) OVER (), 0) AS density\nFROM binned\nORDER BY score_bin;",
+          "refId": "A"
+        }
+      ],
+      "title": "Плотность распределения скоров",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "POSTGRES_DS"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "POSTGRES_DS"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('second', created_at) AS time,\n       count(*)::float AS tps\nFROM scores\nWHERE $__timeFilter(created_at)\n  AND ('__all' IN (${us_state:sqlstring}) OR us_state IN (${us_state:sqlstring}))\n  AND ('__all' IN (${merch:sqlstring}) OR merch IN (${merch:sqlstring}))\nGROUP BY 1\nORDER BY 1;",
+          "refId": "A"
+        }
+      ],
+      "title": "TPS обработки (по выбранным фильтрам)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "POSTGRES_DS"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "max": 1,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "POSTGRES_DS"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH latest AS (\n  SELECT cat_id, fraud_flag\n  FROM scores\n  WHERE ('__all' IN (${us_state:sqlstring}) OR us_state IN (${us_state:sqlstring}))\n    AND ('__all' IN (${merch:sqlstring}) OR merch IN (${merch:sqlstring}))\n  ORDER BY created_at DESC\n  LIMIT 1000\n)\nSELECT cat_id,\n       avg(fraud_flag)::float AS fraud_share\nFROM latest\nGROUP BY cat_id\nORDER BY fraud_share DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Средняя доля fraud по cat_id (последние 1000)",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "hw2",
+    "grade5"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "__all",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "POSTGRES_DS"
+        },
+        "definition": "SELECT DISTINCT us_state FROM scores ORDER BY 1",
+        "includeAll": true,
+        "label": "US State (mapped from location)",
+        "multi": true,
+        "name": "us_state",
+        "options": [],
+        "query": "SELECT DISTINCT us_state FROM scores ORDER BY 1",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "__all",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "__all"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "POSTGRES_DS"
+        },
+        "definition": "SELECT DISTINCT merch FROM scores WHERE ('__all' IN (${us_state:sqlstring}) OR us_state IN (${us_state:sqlstring})) ORDER BY 1",
+        "includeAll": true,
+        "label": "Merch (mapped from host_name)",
+        "multi": true,
+        "name": "merch",
+        "options": [],
+        "query": "SELECT DISTINCT merch FROM scores WHERE ('__all' IN (${us_state:sqlstring}) OR us_state IN (${us_state:sqlstring})) ORDER BY 1",
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "HW2 Grade 5 Dashboard",
+  "uid": "hw2-grade5",
+  "version": 1,
+  "weekStart": ""
+}
