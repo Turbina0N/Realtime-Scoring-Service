@@ -1,4 +1,4 @@
-# MLOps HW2: Realtime Scoring Service
+# MLOps: Realtime Scoring Service
 
 Проект реализует потоковый сервис скоринга (inference-only) на базе Kafka и Docker Compose:
 
@@ -8,7 +8,7 @@
 
 ## Цель работы
 
-- Перенести batch-логику из HW1 в потоковый режим.
+- Перенести batch-логику в потоковый режим.
 - Выполнять препроцессинг и скоринг внутри контейнера.
 - Сохранять результаты в PostgreSQL.
 - Проверять работу через UI и дашборд Grafana.
