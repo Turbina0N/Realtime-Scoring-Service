@@ -114,32 +114,6 @@ docker compose up --build -d
 - Grafana: [http://localhost:3000](http://localhost:3000)
 - PostgreSQL: `localhost:5432`
 
-## Проверка (чек-лист для проверяющего)
-
-### Проверка "зачет на 4"
-
-1. Открыть UI: [http://localhost:8501](http://localhost:8501).
-2. Загрузить `test_data/sample_test.csv` (или полный `test.csv`).
-3. Нажать **Отправить** для запуска потока.
-4. Нажать **Посмотреть результаты**:
-  - отображаются 10 последних записей с `fraud_flag = 1` (если есть);
-  - строится гистограмма по последним 100 скоров.
-5. Проверить, что таблица `scores` наполняется:
-
-```bash
-docker compose exec -T postgres psql -U fraud_user -d fraud_db -c "select count(*) from scores;"
-```
-
-### Проверка "зачет на 5"
-
-1. Открыть Grafana: [http://localhost:3000](http://localhost:3000), логин/пароль `admin/admin` (или пароль из вашего локального Grafana volume).
-2. Открыть дашборд `HW2 Grade 5 Dashboard`.
-3. Проверить:
-  - работают фильтры `US State` и `Merch`;
-  - есть график плотности распределения скоров;
-  - есть график TPS;
-  - есть barplot средней доли fraud по `cat_id` в последних 1000 транзакциях.
-
 ## Очистка
 
 Остановить контейнеры:
